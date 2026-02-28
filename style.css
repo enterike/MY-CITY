@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background-color: #2d3748; 
+    color: #e2e8f0;
+    overflow: hidden;
+    user-select: none;
+}
+
+#ui-layer {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+}
+
+.pointer-events-auto { pointer-events: auto; }
+
+.floating-text {
+    position: absolute;
+    pointer-events: none;
+    animation: floatUp 1.5s ease-out forwards;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px black;
+    z-index: 50;
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-40px); opacity: 0; }
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #2d3748; }
+::-webkit-scrollbar-thumb { background: #4a5568; border-radius: 3px; }
+
+.modal-base { transition: opacity 0.3s ease-in-out; }
+.modal-base:not(.hidden) { opacity: 1; pointer-events: auto; }
+.modal-base.hidden { opacity: 0; pointer-events: none; }
+
+#tools-sidebar { transition: transform 0.3s ease-in-out, width 0.3s ease-in-out, opacity 0.3s; }
+.sidebar-closed { transform: translateX(-100%); width: 0 !important; opacity: 0; padding: 0 !important; border: none !important; }
+
+.vertical-text { writing-mode: vertical-rl; }

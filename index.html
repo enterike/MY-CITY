@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 미니 시티 빌더</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="h-screen w-screen bg-gray-900">
+
+    <div id="canvas-container" class="absolute inset-0 z-0 bg-gray-900"></div>
+
+    <div id="ui-layer" class="z-10">
+        <header class="bg-gray-800/90 backdrop-blur-sm border-b border-gray-700 p-3 shadow-lg pointer-events-auto">
+            <div class="flex flex-wrap justify-between items-center gap-4 max-w-7xl mx-auto">
+                <h1 class="text-xl font-bold text-blue-400 flex items-center gap-2">
+                    🏙️ <span class="hidden sm:inline">3D 미니 시티</span>
+                </h1>
+                
+                <div class="flex gap-4 sm:gap-6 text-sm sm:text-base flex-grow justify-center font-mono font-bold">
+                    <div class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2" title="자금">
+                        <div class="flex items-center gap-2">
+                            <span class="text-yellow-400">💰</span>
+                            <span id="money-display">1000</span>
+                        </div>
+                        <span id="income-display" class="text-xs text-green-400 font-normal">(+0/일)</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 bg-gray-700/50 px-2 py-1 rounded-lg text-xs sm:text-sm" title="인구 현황">
+                        <div class="flex items-center gap-1" title="취업 인구">
+                            <span class="text-blue-300">💼</span>
+                            <span id="pop-employed" class="text-blue-100">0</span>
+                        </div>
+                        <div class="w-px h-3 bg-gray-500 mx-1"></div>
+                        <div class="flex items-center gap-1" title="미취업 인구">
+                            <span class="text-gray-400">🛌</span>
+                            <span id="pop-unemployed" class="text-gray-200">0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2" title="전력">
+                        <span class="text-yellow-200">⚡</span>
+                        <span id="energy-display" class="text-gray-400">0/0</span>
+                    </div>
+                    <div class="flex items-center gap-2" title="물">
+                        <span class="text-blue-300">💧</span>
+                        <span id="water-display" class="text-gray-400">0/0</span>
+                    </div>
+                    <div class="flex items-center gap-2" title="오염도">
+                        <span class="text-purple-400">🌫️</span>
+                        <span id="pollution-display" class="text-gray-400">0</span>
+                        <span class="text-xs text-gray-500 font-normal self-end">/300</span>
+                    </div>
+                </div>
+
+                <div class="text-xs text-gray-400 hidden md:block">
+                    Day: <span id="day-display">1</span>
+                </div>
+                
+                <button onclick="showMapSelectModal(false)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs transition border border-red-800 font-bold shadow-md">
+                    초기화
+                </button>
+            </div>
+        </header>
+
+        <div class="flex flex-1 overflow-hidden relative">
+            <aside id="tools-sidebar" class="w-28 sm:w-72 bg-gray-800/90 backdrop-blur-md border-r border-gray-700 flex flex-col overflow-y-auto pointer-events-auto shadow-2xl">
+                <div class="p-3 border-b border-gray-700 flex justify-between items-center">
+                    <h2 class="font-bold text-gray-300 text-center sm:text-left text-xs sm:text-base">건설 도구</h2>
+                    <button onclick="toggleTools(false)" class="text-gray-400 hover:text-white p-1 rounded hover:bg-gray-700" title="도구창 닫기">
+                        ◀
+                    </button>
+                </div>
+                <div id="tools-container" class="flex flex-col gap-1 p-2"></div>
+                <div class="mt-auto p-3 border-t border-gray-700 bg-gray-900/80">
+                    <div id="tool-info-title" class="font-bold text-sm text-blue-400 mb-1">정보</div>
+                    <div id="tool-info-desc" class="text-xs text-gray-300 leading-relaxed min-h-[40px]">도구를 선택하면 설명이 나옵니다.</div>
+                </div>
+            </aside>
+            <button id="tools-open-btn" onclick="toggleTools(true)" class="hidden absolute left-0 top-1/2 -translate-y-1/2 bg-gray-800 text-white p-2 rounded-r shadow-lg border-y border-r border-gray-700 pointer-events-auto hover:bg-gray-700 transition z-20 flex flex-col items-center gap-1 font-bold text-xs">
+                <span class="text-lg">🛠️</span>
+                <span class="vertical-text">도구</span>
+            </button>
+            <div class="flex-1"></div>
+        </div>
+    </div>
+
+    <div id="map-select-modal" class="modal-base fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center backdrop-blur-md pointer-events-auto">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-600 max-w-2xl w-full text-center">
+            <h3 class="text-2xl font-bold text-white mb-2">🗺️ 맵 선택</h3>
+            <p id="map-select-warning" class="text-red-400 mb-6 text-sm font-bold hidden">새 맵을 선택하면 현재 도시가 초기화됩니다!</p>
+            <p id="map-select-desc" class="text-gray-300 mb-6 text-sm">시작할 지형을 선택해주세요. 물줄기 위에는 건물을 지을 수 없습니다.</p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="executeReset(1)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
+                    <span class="text-4xl">🌊</span>
+                    <span>1. S자 강</span>
+                </button>
+                <button onclick="executeReset(2)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
+                    <span class="text-4xl">🔱</span>
+                    <span>2. 두 갈래 강</span>
+                </button>
+                <button onclick="executeReset(3)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
+                    <span class="text-4xl">➗</span>
+                    <span>3. 대각선 강</span>
+                </button>
+                <button onclick="executeReset(4)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
+                    <span class="text-4xl">💧</span>
+                    <span>4. 중앙 호수</span>
+                </button>
+            </div>
+            <button id="map-select-cancel" onclick="hideMapSelectModal()" class="bg-gray-600 hover:bg-gray-700 text-white px-8 py-2 rounded-lg font-bold w-full hidden transition">취소</button>
+        </div>
+    </div>
+
+    <div id="tutorial-prompt-modal" class="modal-base fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center backdrop-blur-md pointer-events-auto">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl border border-blue-500 max-w-sm w-full text-center">
+            <h3 class="text-2xl font-bold text-white mb-4">🎓 튜토리얼 진행</h3>
+            <p class="text-gray-300 mb-8 text-sm leading-relaxed">
+                시장님, 도시 건설이 처음이신가요?<br>
+                기본적인 규칙과 조작법을 배우시겠습니까?
+            </p>
+            <div class="flex gap-4 justify-center">
+                <button onclick="startTutorial()" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded font-bold flex-1 transition shadow-lg text-sm">예 (추천)</button>
+                <button onclick="skipTutorial()" class="bg-gray-600 hover:bg-gray-500 text-white px-6 py-2 rounded font-bold flex-1 transition shadow-lg text-sm">아니오 (바로 시작)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tutorial-box" class="modal-base fixed bottom-8 left-1/2 -translate-x-1/2 bg-blue-900/95 text-white p-6 rounded-xl shadow-2xl z-50 hidden max-w-lg w-[90%] border-2 border-blue-400 pointer-events-auto">
+        <h4 id="tutorial-title" class="font-bold text-xl mb-3 text-yellow-300"></h4>
+        <p id="tutorial-desc" class="text-sm leading-relaxed mb-6 text-blue-50 min-h-[60px]"></p>
+        <div class="flex justify-between items-center">
+            <button onclick="skipTutorial()" class="text-gray-400 hover:text-white text-xs underline">튜토리얼 종료</button>
+            <button onclick="nextTutorialStep()" id="tutorial-next-btn" class="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded font-bold shadow-md transition">다음</button>
+        </div>
+    </div>
+
+    <div id="reset-modal" class="modal-base fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center backdrop-blur-sm pointer-events-auto">
+        <div class="bg-gray-800 p-6 rounded-lg shadow-2xl border border-gray-600 max-w-sm w-full text-center">
+            <h3 class="text-xl font-bold text-white mb-4 flex items-center justify-center gap-2">⚠️ 경고</h3>
+            <p class="text-gray-300 mb-6 text-sm">정말로 도시를 초기화하시겠습니까?<br><span class="text-red-400 font-bold">모든 진행 상황이 삭제됩니다.</span></p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="executeReset(null, false)" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded font-bold flex-1 text-sm">예</button>
+                <button onclick="hideResetModal()" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded font-bold flex-1 text-sm">아니오</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-over-modal" class="modal-base fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center backdrop-blur-md pointer-events-auto">
+        <div class="bg-gray-900 p-8 rounded-xl border-2 border-red-600 max-w-md w-full text-center">
+            <div class="text-6xl mb-4 animate-bounce">☠️</div>
+            <h3 class="text-4xl font-black text-red-500 mb-4">도시 파괴!</h3>
+            <p class="text-gray-300 mb-8 text-lg">너무 많이 오염되었습니다. 시민들이 떠났습니다.</p>
+            <button onclick="showMapSelectModal(true)" class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-lg font-bold w-full animate-pulse">도시 재건하기</button>
+        </div>
+    </div>
+
+    <div id="event-modal" class="modal-base fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center backdrop-blur-sm pointer-events-auto">
+        <div class="bg-gray-800 p-8 rounded-xl border-2 border-yellow-500 max-w-md w-full text-center relative">
+            <div class="absolute -top-6 left-1/2 -translate-x-1/2 text-5xl animate-bounce">🎉</div>
+            <h3 class="text-3xl font-black text-yellow-400 mb-2 mt-4">특별 이벤트!</h3>
+            <div class="text-xs text-gray-400 mb-4">DAY <span id="event-day-display">100</span></div>
+            <h4 id="event-title" class="text-xl font-bold text-white mb-2">이벤트</h4>
+            <p id="event-desc" class="text-gray-300 mb-8 text-sm">내용</p>
+            <button onclick="closeEventModal()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-8 py-2 rounded-lg font-bold w-full">확인</button>
+        </div>
+    </div>
+
+    <div id="toast-container" class="absolute bottom-4 right-4 flex flex-col gap-2 pointer-events-none z-50"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
