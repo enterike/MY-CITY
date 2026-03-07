@@ -96,8 +96,8 @@ let state = {
 const BUILDINGS = {
     road: { id: 'road', name: '도로', icon: '🛣️', cost: 10, color: 0x333333, type: 'infrastructure', desc: '건물을 연결합니다. 이어지게 지어야 합니다.' },
     residential: { id: 'residential', name: '주거지', icon: '🏠', cost: 100, pop: 4, energy: -1, water: -1, type: 'building', desc: '인구 +4. (전기 -1 / 물 -1)' },
-    commercial: { id: 'commercial', name: '회사', icon: '🏢', cost: 200, jobs: 10, energy: -2, water: -2, type: 'building', desc: '10명 고용. (전기 -2 / 물 -2)' },
-    industrial: { id: 'industrial', name: '공장', icon: '🏭', cost: 400, jobs: 50, energy: -5, water: -5, type: 'building', desc: '50명 고용. (전기 -5 / 물 -5 / 오염 +1)' },
+    commercial: { id: 'commercial', name: '회사', icon: '🏢', cost: 200, jobs: 10, energy: -2, water: -2, type: 'building', desc: '10명 고용 (1인당 5원 수익). (전기 -2 / 물 -2)' },
+    industrial: { id: 'industrial', name: '공장', icon: '🏭', cost: 400, jobs: 50, energy: -5, water: -5, type: 'building', desc: '50명 고용 (1인당 7원 수익). (전기 -5 / 물 -5 / 오염 +1)' },
     supermarket: { id: 'supermarket', name: '슈퍼마켓', icon: '🛒', cost: 300, energy: -1, water: -1, type: 'building', desc: '주거지 1개당 3원 수익. (전기 -1 / 물 -1)' },
     bank: { id: 'bank', name: '은행', icon: '🏦', cost: 600, energy: -2, water: -2, type: 'building', desc: '회사당 8원, 공장당 12원 수익.' },
     gas_station: { id: 'gas_station', name: '주유소', icon: '⛽', cost: 200, energy: -1, water: -1, type: 'building', desc: '차량 1대당 2원 수익.' },

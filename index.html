@@ -97,20 +97,38 @@
             <p id="map-select-desc" class="text-gray-300 mb-6 text-sm">시작할 지형을 선택해주세요. 물줄기 위에는 건물을 지을 수 없습니다.</p>
             
             <div class="grid grid-cols-2 gap-4 mb-6">
-                <button onclick="executeReset(1)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
-                    <span class="text-4xl">🌊</span>
+                <button onclick="executeReset(1)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg group">
+                    <div class="w-16 h-16 bg-gray-800 rounded flex items-center justify-center mb-1 group-hover:bg-gray-900 transition border border-gray-600">
+                        <svg class="w-10 h-10 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 6,4 C 16,6 8,18 18,20" />
+                        </svg>
+                    </div>
                     <span>1. S자 강</span>
                 </button>
-                <button onclick="executeReset(2)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
-                    <span class="text-4xl">🔱</span>
+                <button onclick="executeReset(2)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg group">
+                    <div class="w-16 h-16 bg-gray-800 rounded flex items-center justify-center mb-1 group-hover:bg-gray-900 transition border border-gray-600">
+                        <svg class="w-10 h-10 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M 12,22 L 12,12" />
+                            <path d="M 12,12 C 12,8 5,4 5,4" />
+                            <path d="M 12,12 C 12,8 19,4 19,4" />
+                        </svg>
+                    </div>
                     <span>2. 두 갈래 강</span>
                 </button>
-                <button onclick="executeReset(3)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
-                    <span class="text-4xl">➗</span>
+                <button onclick="executeReset(3)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg group">
+                    <div class="w-16 h-16 bg-gray-800 rounded flex items-center justify-center mb-1 group-hover:bg-gray-900 transition border border-gray-600">
+                        <svg class="w-10 h-10 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="5" x2="5" y2="19" />
+                        </svg>
+                    </div>
                     <span>3. 대각선 강</span>
                 </button>
-                <button onclick="executeReset(4)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg">
-                    <span class="text-4xl">💧</span>
+                <button onclick="executeReset(4)" class="bg-gray-700 hover:bg-blue-600 text-white p-4 rounded-lg font-bold transition flex flex-col items-center gap-2 border border-gray-600 hover:border-blue-400 shadow-lg group">
+                    <div class="w-16 h-16 bg-gray-800 rounded flex items-center justify-center mb-1 group-hover:bg-gray-900 transition border border-gray-600">
+                        <svg class="w-10 h-10 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M 12,4 C 16,4 20,8 19,13 C 18,17 15,20 12,20 C 8,20 5,16 5,12 C 5,8 8,4 12,4 Z" />
+                        </svg>
+                    </div>
                     <span>4. 중앙 호수</span>
                 </button>
             </div>
